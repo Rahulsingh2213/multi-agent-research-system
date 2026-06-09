@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ResearchMind</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap");
+
+      :root {
+        --bg: #080810;
+        --surface: #0f0f1a;
+        --surface2: #16162a;
+        --border: #22223a;
+        --border2: #2e2e50;
+        --violet: #7b5ea7;
+        --violet-lt: #a78bfa;
+        --teal: #2dd4bf;
+        --amber: #fbbf24;
+        --rose: #fb7185;
+        --text: #e2e2f0;
+        --muted: #6b6b8a;
+        --muted2: #9292b0;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      /* ── Starfield bg ── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          radial-gradient(
+            1px 1px at 20% 30%,
+            rgba(167, 139, 250, 0.4) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 80% 10%,
+            rgba(45, 212, 191, 0.3) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 60% 70%,
+            rgba(167, 139, 250, 0.2) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 10% 80%,
+            rgba(45, 212, 191, 0.2) 0%,
+            transparent 100%
+          ),
+          radial-gradient(
+            1px 1px at 90% 60%,
+            rgba(251, 191, 36, 0.2) 0%,
+            transparent 100%
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .wrap {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ── Header ── */
+      .header {
+        text-align: center;
+        margin-bottom: 52px;
+      }
+
+      .wordmark {
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--violet-lt);
+        opacity: 0.7;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+       
+        font-size: clamp(32px, 6vw, 54px);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 16px;
+        letter-spacing: -1px;
+      }
+
+      h1 em {
+        font-style: normal;
+        background: linear-gradient(90deg, var(--violet-lt), var(--teal));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .tagline {
+        color: var(--muted2);
+        font-size: 15px;
+        max-width: 420px;
+        margin: 0 auto;
+      }
+
+      /* ── Input panel ── */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        margin-bottom: 28px;
+      }
+
+      .panel-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      input[type="text"] {
+        flex: 1;
+        background: var(--surface2);
+        border: 1px solid var(--border2);
+        border-radius: 12px;
+        padding: 14px 18px;
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        font-size: 15px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      input[type="text"]:focus {
+        border-color: var(--violet-lt);
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+      }
+
+      input[type="text"]::placeholder {
+        color: var(--muted);
+      }
+
+      .run-btn {
+        background: linear-gradient(135deg, #6d4fc7, #4f3a9e);
+        border: none;
+        border-radius: 12px;
+        padding: 14px 26px;
+        color: #fff;
+        font-family: "Syne", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        transition:
+          opacity 0.2s,
+          transform 0.15s,
+          box-shadow 0.2s;
+        box-shadow: 0 4px 20px rgba(109, 79, 199, 0.4);
+        white-space: nowrap;
+      }
+
+      .run-btn:hover:not(:disabled) {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 24px rgba(109, 79, 199, 0.5);
+      }
+
+      .run-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      /* ── Pipeline tracker ── */
+      .pipeline {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 32px;
+      }
+
+      .step-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 12px;
+        text-align: center;
+        transition:
+          border-color 0.3s,
+          background 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .step-card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--violet-lt);
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+        transform-origin: left;
+      }
+
+      .step-card.active::after {
+        transform: scaleX(0.5);
+        animation: prog 1.5s ease-in-out infinite alternate;
+      }
+      .step-card.done::after {
+        transform: scaleX(1);
+        background: var(--teal);
+      }
+
+      @keyframes prog {
+        from {
+          transform: scaleX(0.1);
+        }
+        to {
+          transform: scaleX(0.9);
+        }
+      }
+
+      .step-card.active {
+        border-color: var(--violet-lt);
+        background: rgba(167, 139, 250, 0.05);
+      }
+      .step-card.done {
+        border-color: var(--teal);
+        background: rgba(45, 212, 191, 0.04);
+      }
+
+      .step-icon {
+        font-size: 22px;
+        margin-bottom: 8px;
+      }
+
+      .step-name {
+        font-family: "Syne", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted2);
+      }
+
+      .step-card.active .step-name {
+        color: var(--violet-lt);
+      }
+      .step-card.done .step-name {
+        color: var(--teal);
+      }
+
+      .step-msg {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+        min-height: 14px;
+      }
+
+      /* ── Spinner ── */
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .spin {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--violet-lt);
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        vertical-align: middle;
+        margin-right: 5px;
+      }
+
+      /* ── Output cards ── */
+      .output {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        animation: rise 0.35s ease forwards;
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        background: var(--surface2);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        flex-shrink: 0;
+      }
+
+      .tag-search {
+        background: rgba(167, 139, 250, 0.15);
+        color: var(--violet-lt);
+      }
+      .tag-scrape {
+        background: rgba(45, 212, 191, 0.12);
+        color: var(--teal);
+      }
+      .tag-report {
+        background: rgba(251, 191, 36, 0.12);
+        color: var(--amber);
+      }
+      .tag-critic {
+        background: rgba(251, 113, 133, 0.12);
+        color: var(--rose);
+      }
+
+      .card-title {
+        font-family: "Syne", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        flex: 1;
+      }
+
+      .copy-btn {
+        background: transparent;
+        border: 1px solid var(--border2);
+        border-radius: 8px;
+        padding: 5px 12px;
+        font-size: 11px;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: "Inter", sans-serif;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+
+      .copy-btn:hover {
+        border-color: var(--violet-lt);
+        color: var(--violet-lt);
+        background: transparent;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .card-body {
+        padding: 20px;
+        font-size: 13.5px;
+        line-height: 1.85;
+        color: var(--muted2);
+        white-space: pre-wrap;
+        max-height: 420px;
+        overflow-y: auto;
+        font-family: "Inter", sans-serif;
+      }
+
+      .card-body::-webkit-scrollbar {
+        width: 3px;
+      }
+      .card-body::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .card-body::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 2px;
+      }
+
+      /* Report gets slightly larger text + highlighted headings */
+      .report-body {
+        color: var(--text);
+      }
+      .report-body strong,
+      .report-body b {
+        color: var(--amber);
+      }
+
+      /* Critic score pill */
+      .score-bar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(251, 113, 133, 0.04);
+      }
+
+      .score-num {
+        font-family: "Syne", sans-serif;
+        font-size: 36px;
+        font-weight: 800;
+        color: var(--rose);
+        line-height: 1;
+      }
+
+      .score-denom {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .score-track {
+        flex: 1;
+        height: 4px;
+        background: var(--border2);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .score-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--rose), var(--amber));
+        border-radius: 2px;
+        transition: width 1s ease;
+      }
+
+      /* Empty state */
+      .empty {
+        text-align: center;
+        padding: 64px 24px;
+        color: var(--muted);
+      }
+
+      .empty-icon {
+        font-size: 44px;
+        margin-bottom: 12px;
+        opacity: 0.4;
+      }
+      .empty-hint {
+        font-size: 14px;
+      }
+
+      /* Error */
+      .err-card {
+        background: rgba(251, 113, 133, 0.07);
+        border: 1px solid rgba(251, 113, 133, 0.25);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13px;
+        color: var(--rose);
+        display: flex;
+        gap: 10px;
+      }
+
+      /* Skeleton */
+      .skel-wrap {
+        padding: 20px;
+      }
+      .skel {
+        background: linear-gradient(
+          90deg,
+          var(--surface2) 25%,
+          var(--border) 50%,
+          var(--surface2) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite;
+        border-radius: 6px;
+        height: 13px;
+        margin-bottom: 10px;
+      }
+      @keyframes shimmer {
+        to {
+          background-position: -200% 0;
+        }
+      }
+
+      @media (max-width: 580px) {
+        .pipeline {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .input-row {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- Header -->
+      <header class="header">
+        <p class="wordmark">Multi-Agent AI System</p>
+        <h1>Research<em>Mind</em></h1>
+        <p class="tagline">
+          4 AI agents — search, scrape, write, and critique — deliver a full
+          research report on any topic.
+        </p>
+      </header>
+
+      <!-- Input -->
+      <div class="panel">
+        <span class="panel-label">Research Topic</span>
+        <div class="input-row">
+          <input
+            type="text"
+            id="topicInput"
+            placeholder="e.g. Impact of war on stock markets…"
+          />
+          <button class="run-btn" id="runBtn" onclick="startResearch()">
+            Run Research →
+          </button>
+        </div>
+      </div>
+
+      <!-- Pipeline Tracker -->
+      <div class="pipeline">
+        <div class="step-card" id="s1">
+          <div class="step-icon">🔍</div>
+          <div class="step-name">Search</div>
+          <div class="step-msg" id="s1msg">Idle</div>
+        </div>
+        <div class="step-card" id="s2">
+          <div class="step-icon">📄</div>
+          <div class="step-name">Scrape</div>
+          <div class="step-msg" id="s2msg">Idle</div>
+        </div>
+        <div class="step-card" id="s3">
+          <div class="step-icon">✍️</div>
+          <div class="step-name">Write</div>
+          <div class="step-msg" id="s3msg">Idle</div>
+        </div>
+        <div class="step-card" id="s4">
+          <div class="step-icon">🎯</div>
+          <div class="step-name">Critique</div>
+          <div class="step-msg" id="s4msg">Idle</div>
+        </div>
+      </div>
+
+      <!-- Output -->
+      <div class="output" id="output">
+        <div class="empty">
+          <div class="empty-icon">🧠</div>
+          <div class="empty-hint">
+            Enter a topic above to start the research pipeline
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://localhost:8000/research";
+
+      function setStep(n, status, msg) {
+        const card = document.getElementById("s" + n);
+        const msgEl = document.getElementById("s" + n + "msg");
+        card.className = "step-card " + status;
+        if (status === "active") {
+          msgEl.innerHTML = `<span class="spin"></span>${msg}`;
+        } else if (status === "done") {
+          msgEl.textContent = "✓ " + msg;
+        } else {
+          msgEl.textContent = msg || "Idle";
+        }
+      }
+
+      function resetSteps() {
+        [1, 2, 3, 4].forEach((n) => setStep(n, "", "Idle"));
+      }
+
+      function addSkeleton(id) {
+        const out = document.getElementById("output");
+        const div = document.createElement("div");
+        div.id = id;
+        div.className = "card";
+        div.innerHTML = `
+    <div class="card-head" style="background:var(--surface2)">
+      <div class="skel" style="width:55px;height:18px;margin:0;border-radius:20px"></div>
+      <div class="skel" style="width:200px;height:14px;margin:0;flex:1"></div>
+    </div>
+    <div class="skel-wrap">
+      <div class="skel" style="width:100%"></div>
+      <div class="skel" style="width:88%"></div>
+      <div class="skel" style="width:94%"></div>
+      <div class="skel" style="width:72%"></div>
+    </div>`;
+        out.appendChild(div);
+        div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function removeSkeleton(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }
+
+      function copyText(btn) {
+        const text = btn.closest(".card").querySelector(".card-body").innerText;
+        navigator.clipboard.writeText(text);
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy"), 2000);
+      }
+
+      function addSearchCard(content) {
+        removeSkeleton("skel1");
+        const out = document.getElementById("output");
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+    <div class="card-head">
+      <span class="tag tag-search">Step 1 · Search</span>
+      <span class="card-title">🔍 Web Search Results</span>
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+    </div>
+    <div class="card-body">${escHtml(content)}</div>`;
+        out.appendChild(card);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function addScrapeCard(content) {
+        removeSkeleton("skel2");
+        const out = document.getElementById("output");
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+    <div class="card-head">
+      <span class="tag tag-scrape">Step 2 · Scrape</span>
+      <span class="card-title">📄 Deep Content Analysis</span>
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+    </div>
+    <div class="card-body">${escHtml(content)}</div>`;
+        out.appendChild(card);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function addReportCard(content) {
+        removeSkeleton("skel3");
+        const out = document.getElementById("output");
+        const card = document.createElement("div");
+        card.className = "card";
+        // Simple markdown-like bold
+        const formatted = escHtml(content).replace(
+          /\*\*(.*?)\*\*/g,
+          "<strong>$1</strong>",
+        );
+        card.innerHTML = `
+    <div class="card-head">
+      <span class="tag tag-report">Step 3 · Report</span>
+      <span class="card-title">✍️ Research Report</span>
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+    </div>
+    <div class="card-body report-body">${formatted}</div>`;
+        out.appendChild(card);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function addCriticCard(content) {
+        removeSkeleton("skel4");
+        const scoreMatch = content.match(/Score:\s*(\d+)\s*\/\s*10/i);
+        const score = scoreMatch ? parseInt(scoreMatch[1]) : null;
+        const out = document.getElementById("output");
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const scoreHtml =
+          score !== null
+            ? `
+    <div class="score-bar">
+      <div>
+        <div class="score-num">${score}</div>
+        <div class="score-denom">out of 10</div>
+      </div>
+      <div class="score-track">
+        <div class="score-fill" id="scoreFill" style="width:0%"></div>
+      </div>
+    </div>`
+            : "";
+
+        card.innerHTML = `
+    <div class="card-head">
+      <span class="tag tag-critic">Step 4 · Critic</span>
+      <span class="card-title">🎯 Critic Review${score !== null ? " — " + score + "/10" : ""}</span>
+      <button class="copy-btn" onclick="copyText(this)">Copy</button>
+    </div>
+    ${scoreHtml}
+    <div class="card-body">${escHtml(content)}</div>`;
+        out.appendChild(card);
+
+        // Animate score bar
+        if (score !== null) {
+          setTimeout(() => {
+            const fill = document.getElementById("scoreFill");
+            if (fill) fill.style.width = score * 10 + "%";
+          }, 100);
+        }
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function addError(msg) {
+        const out = document.getElementById("output");
+        const div = document.createElement("div");
+        div.className = "err-card";
+        div.innerHTML = `⚠️ <div><strong>Error:</strong> ${escHtml(msg)}</div>`;
+        out.appendChild(div);
+      }
+
+      function escHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      async function startResearch() {
+        const topic = document.getElementById("topicInput").value.trim();
+        if (!topic) {
+          alert("Please enter a research topic!");
+          return;
+        }
+
+        const btn = document.getElementById("runBtn");
+        btn.disabled = true;
+        btn.textContent = "Researching…";
+
+        // Clear state
+        document.getElementById("output").innerHTML = "";
+        resetSteps();
+
+        try {
+          const response = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ topic }),
+          });
+
+          if (!response.ok) {
+            addError(
+              `Server error ${response.status}: Is the server running? Run: uvicorn server:app --reload`,
+            );
+            return;
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop(); // keep incomplete line
+
+            let event = null;
+            for (const line of lines) {
+              if (line.startsWith("event: ")) {
+                event = line.slice(7).trim();
+              } else if (line.startsWith("data: ") && event) {
+                try {
+                  const data = JSON.parse(line.slice(6));
+                  handleEvent(event, data);
+                } catch {}
+                event = null;
+              }
+            }
+          }
+        } catch (err) {
+          addError(
+            "Could not connect to server. Make sure it's running: uvicorn server:app --reload --port 8000",
+          );
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run Research →";
+        }
+      }
+
+      function handleEvent(event, data) {
+        if (event === "step") {
+          setStep(data.step, data.status, data.msg);
+          // Add skeleton when step goes active
+          if (data.status === "active") {
+            addSkeleton("skel" + data.step);
+          }
+        } else if (event === "result") {
+          if (data.type === "search") addSearchCard(data.content);
+          if (data.type === "scrape") addScrapeCard(data.content);
+          if (data.type === "report") addReportCard(data.content);
+          if (data.type === "critic") addCriticCard(data.content);
+        } else if (event === "error") {
+          removeSkeleton("skel" + data.step);
+          setStep(data.step, "", "Error");
+          addError(`Step ${data.step}: ${data.msg}`);
+        }
+      }
+
+      // Enter key support
+      document.addEventListener("DOMContentLoaded", () => {
+        document
+          .getElementById("topicInput")
+          .addEventListener("keydown", (e) => {
+            if (e.key === "Enter") startResearch();
+          });
+      });
+    </script>
+  </body>
+</html>
